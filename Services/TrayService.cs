@@ -11,17 +11,21 @@ public class TrayService : IDisposable
     private readonly TimerService _timer;
     private readonly ToolStripMenuItem _pauseResumeItem;
 
-    private static Icon LoadStageIcon(string name)
+    private const int IconSize = 32;
+
+    private static Bitmap LoadStageBitmap(string name)
     {
         using var stream = System.Windows.Application
             .GetResourceStream(new Uri($"pack://application:,,,/Assets/{name}.ico"))!.Stream;
-        return new Icon(stream, SystemInformation.SmallIconSize);
+        using var icon = new Icon(stream, new Size(IconSize, IconSize));
+        return icon.ToBitmap();
     }
 
-    private readonly Icon _iconFocus = LoadStageIcon("app");
-    private readonly Icon _iconShort = LoadStageIcon("app-short");
-    private readonly Icon _iconLong = LoadStageIcon("app-long");
-    private readonly Icon _iconPaused = LoadStageIcon("app-paused");
+    private readonly Bitmap _bmpFocus = LoadStageBitmap("app");
+    private readonly Bitmap _bmpShort = LoadStageBitmap("app-short");
+    private readonly Bitmap _bmpLong = LoadStageBitmap("app-long");
+    private readonly Bitmap _bmpPaused = LoadStageBitmap("app-paused");
+    private Icon? _currentIcon;
 
     public event Action? OpenRequested;
     public event Action? ExitRequested;
@@ -75,12 +79,61 @@ public class TrayService : IDisposable
         _icon.Text = Truncate($"Pomodoro — {segment} {_timer.Remaining:mm\\:ss}{state}", 63);
 
         var paused = !_timer.IsRunning && _timer.Remaining < _timer.SegmentLength;
-        _icon.Icon = paused ? _iconPaused : _timer.CurrentSegment switch
+        var (baseBmp, arcColor) = paused
+            ? (_bmpPaused, Color.FromArgb(0x8A, 0x8A, 0x8A))
+            : _timer.CurrentSegment switch
+            {
+                SegmentType.ShortBreak => (_bmpShort, Color.FromArgb(0x4C, 0xAE, 0x60)),
+                SegmentType.LongBreak => (_bmpLong, Color.FromArgb(0x3B, 0x82, 0xC4)),
+                _ => (_bmpFocus, Color.FromArgb(0xE8, 0x50, 0x3C)),
+            };
+        SetIcon(ComposeIcon(baseBmp, _timer.Progress, arcColor));
+    }
+
+    /// <summary>Stage tomato shrunk to the center with a progress arc around the rim.</summary>
+    private static Icon ComposeIcon(Bitmap baseBmp, double progress, Color arcColor)
+    {
+        using var bmp = new Bitmap(IconSize, IconSize);
+        using var g = Graphics.FromImage(bmp);
+        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+
+        g.DrawImage(baseBmp, 4, 4, IconSize - 8, IconSize - 8);
+
+        using (var track = new Pen(Color.FromArgb(70, Color.Gray), 3))
+            g.DrawEllipse(track, 1.5f, 1.5f, IconSize - 3, IconSize - 3);
+        var sweep = (float)(progress * 360);
+        if (sweep > 0.5f)
         {
-            SegmentType.ShortBreak => _iconShort,
-            SegmentType.LongBreak => _iconLong,
-            _ => _iconFocus,
-        };
+            using var pen = new Pen(arcColor, 3)
+            {
+                StartCap = System.Drawing.Drawing2D.LineCap.Round,
+                EndCap = System.Drawing.Drawing2D.LineCap.Round,
+            };
+            g.DrawArc(pen, 1.5f, 1.5f, IconSize - 3, IconSize - 3, -90, sweep);
+        }
+
+        var handle = bmp.GetHicon();
+        try
+        {
+            using var tmp = Icon.FromHandle(handle);
+            return (Icon)tmp.Clone();
+        }
+        finally
+        {
+            DestroyIcon(handle);
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool DestroyIcon(IntPtr handle);
+
+    private void SetIcon(Icon icon)
+    {
+        var old = _currentIcon;
+        _icon.Icon = icon;
+        _currentIcon = icon;
+        old?.Dispose();
     }
 
     public void Notify(string title, string message) =>
@@ -92,9 +145,10 @@ public class TrayService : IDisposable
     {
         _icon.Visible = false;
         _icon.Dispose();
-        _iconFocus.Dispose();
-        _iconShort.Dispose();
-        _iconLong.Dispose();
-        _iconPaused.Dispose();
+        _currentIcon?.Dispose();
+        _bmpFocus.Dispose();
+        _bmpShort.Dispose();
+        _bmpLong.Dispose();
+        _bmpPaused.Dispose();
     }
 }
