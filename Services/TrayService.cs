@@ -9,7 +9,8 @@ public class TrayService : IDisposable
 {
     private readonly NotifyIcon _icon = new() { Visible = true };
     private readonly TimerService _timer;
-    private readonly ToolStripMenuItem _pauseResumeItem;
+    private readonly System.Windows.Controls.ContextMenu _menu = new();
+    private readonly System.Windows.Controls.MenuItem _pauseResumeItem;
 
     private const int IconSize = 32;
 
@@ -34,17 +35,27 @@ public class TrayService : IDisposable
     {
         _timer = timer;
 
-        var menu = new ContextMenuStrip();
-        menu.Items.Add("Start Focus", null, (_, _) => _timer.StartSegment(SegmentType.Focus));
-        menu.Items.Add("Start Short Break", null, (_, _) => _timer.StartSegment(SegmentType.ShortBreak));
-        menu.Items.Add("Start Long Break", null, (_, _) => _timer.StartSegment(SegmentType.LongBreak));
-        menu.Items.Add(new ToolStripSeparator());
-        _pauseResumeItem = new ToolStripMenuItem("Pause", null, (_, _) => TogglePause());
-        menu.Items.Add(_pauseResumeItem);
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Open", null, (_, _) => OpenRequested?.Invoke());
-        menu.Items.Add("Exit", null, (_, _) => ExitRequested?.Invoke());
-        _icon.ContextMenuStrip = menu;
+        // WPF context menu → styled by WPF-UI (Fluent, follows the app theme),
+        // unlike the classic WinForms ContextMenuStrip
+        _menu.Items.Add(Item("Start Focus", Wpf.Ui.Controls.SymbolRegular.Play24,
+            () => _timer.StartSegment(SegmentType.Focus)));
+        _menu.Items.Add(Item("Start Short Break", Wpf.Ui.Controls.SymbolRegular.DrinkCoffee24,
+            () => _timer.StartSegment(SegmentType.ShortBreak)));
+        _menu.Items.Add(Item("Start Long Break", Wpf.Ui.Controls.SymbolRegular.Couch24,
+            () => _timer.StartSegment(SegmentType.LongBreak)));
+        _menu.Items.Add(new System.Windows.Controls.Separator());
+        _pauseResumeItem = Item("Pause", Wpf.Ui.Controls.SymbolRegular.Pause24, TogglePause);
+        _menu.Items.Add(_pauseResumeItem);
+        _menu.Items.Add(new System.Windows.Controls.Separator());
+        _menu.Items.Add(Item("Open", Wpf.Ui.Controls.SymbolRegular.WindowNew24, () => OpenRequested?.Invoke()));
+        _menu.Items.Add(Item("Exit", Wpf.Ui.Controls.SymbolRegular.Power24, () => ExitRequested?.Invoke()));
+
+        _icon.MouseUp += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Right) return;
+            _menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+            _menu.IsOpen = true;
+        };
         _icon.DoubleClick += (_, _) => OpenRequested?.Invoke();
 
         _timer.StateChanged += Refresh;
@@ -54,6 +65,17 @@ public class TrayService : IDisposable
             if ((DateTime.UtcNow - _lastRefresh).TotalSeconds >= 10) Refresh();
         };
         Refresh();
+    }
+
+    private static System.Windows.Controls.MenuItem Item(string text, Wpf.Ui.Controls.SymbolRegular symbol, Action onClick)
+    {
+        var item = new System.Windows.Controls.MenuItem
+        {
+            Header = text,
+            Icon = new Wpf.Ui.Controls.SymbolIcon(symbol),
+        };
+        item.Click += (_, _) => onClick();
+        return item;
     }
 
     private void TogglePause()
@@ -68,7 +90,9 @@ public class TrayService : IDisposable
     public void Refresh()
     {
         _lastRefresh = DateTime.UtcNow;
-        _pauseResumeItem.Text = _timer.IsRunning ? "Pause" : "Resume";
+        _pauseResumeItem.Header = _timer.IsRunning ? "Pause" : "Resume";
+        _pauseResumeItem.Icon = new Wpf.Ui.Controls.SymbolIcon(
+            _timer.IsRunning ? Wpf.Ui.Controls.SymbolRegular.Pause24 : Wpf.Ui.Controls.SymbolRegular.Play24);
         var segment = _timer.CurrentSegment switch
         {
             SegmentType.Focus => "Focus",
