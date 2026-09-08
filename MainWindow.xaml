@@ -1,0 +1,249 @@
+<ui:FluentWindow
+    x:Class="PomodoroTimer.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="Pomodoro"
+    Icon="pack://application:,,,/Assets/app.ico"
+    Width="380"
+    Height="640"
+    ResizeMode="CanMinimize"
+    ExtendsContentIntoTitleBar="True"
+    WindowBackdropType="Mica"
+    WindowStartupLocation="CenterScreen">
+
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="TaskbarInfo" />
+    </Window.TaskbarItemInfo>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="Pomodoro" ShowMaximize="False">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,8,24,24">
+                <StackPanel.RenderTransform>
+                    <TranslateTransform x:Name="RootSlide" />
+                </StackPanel.RenderTransform>
+
+                <!-- Greeting / first-launch name input -->
+                <TextBlock x:Name="GreetingText" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                           HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,14">
+                    <TextBlock.RenderTransform>
+                        <TranslateTransform x:Name="GreetingSlide" />
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+                <StackPanel x:Name="NamePanel" Orientation="Horizontal" HorizontalAlignment="Center"
+                            Margin="0,0,0,16" Visibility="Collapsed">
+                    <ui:TextBox x:Name="NameEntryBox" Width="180" PlaceholderText="What's your name?" Margin="0,0,8,0" />
+                    <ui:Button Content="Save" Appearance="Primary" Click="SaveName_Click" />
+                </StackPanel>
+
+                <!-- Segment selector -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,16">
+                    <RadioButton x:Name="FocusRadio" Content="Focus" IsChecked="True" Checked="Segment_Checked" Margin="0,0,8,0" />
+                    <RadioButton x:Name="ShortRadio" Content="Short break" Checked="Segment_Checked" Margin="0,0,8,0" />
+                    <RadioButton x:Name="LongRadio" Content="Long break" Checked="Segment_Checked" />
+                </StackPanel>
+
+                <!-- Progress ring + time -->
+                <Grid x:Name="RingGrid" Width="220" Height="220" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                    <Grid.RenderTransform>
+                        <ScaleTransform x:Name="RingScale" />
+                    </Grid.RenderTransform>
+                    <ui:Arc
+                        StartAngle="0" EndAngle="360"
+                        Stroke="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        StrokeThickness="8" />
+                    <ui:Arc
+                        x:Name="ElapsedArc"
+                        StartAngle="359.99" EndAngle="360"
+                        Stroke="{DynamicResource TextFillColorTertiaryBrush}"
+                        StrokeThickness="8" />
+                    <ui:Arc
+                        x:Name="ProgressArc"
+                        StartAngle="0" EndAngle="0"
+                        StrokeThickness="8" />
+                    <StackPanel x:Name="TimeStack" VerticalAlignment="Center">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform x:Name="TimeSlide" />
+                        </StackPanel.RenderTransform>
+                        <TextBlock x:Name="TimeText" Text="25:00" FontSize="52" FontWeight="Light" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="SegmentText" Text="Focus" FontSize="14" Opacity="0.7" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Pomodoro dots -->
+                <StackPanel x:Name="DotsPanel" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,16" Height="14" />
+
+                <!-- Controls -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <ui:Button x:Name="StartPauseButton" Appearance="Primary" Icon="{ui:SymbolIcon Play24}" ToolTip="Start" Padding="26,10" Click="StartPause_Click" Margin="0,0,10,0" />
+                    <ui:Button x:Name="ResetButton" Icon="{ui:SymbolIcon ArrowCounterclockwise24}" ToolTip="Reset" Padding="16,10" Click="Reset_Click" Margin="0,0,10,0" />
+                    <ui:Button x:Name="SkipButton" Icon="{ui:SymbolIcon Next24}" ToolTip="Skip" Padding="16,10" Click="Skip_Click" />
+                </StackPanel>
+
+                <!-- Settings -->
+                <ui:CardExpander x:Name="SettingsExpander" Margin="0,24,0,0" Icon="{ui:SymbolIcon Settings24}">
+                    <ui:CardExpander.Header>
+                        <TextBlock Text="Settings" />
+                    </ui:CardExpander.Header>
+                    <StackPanel Margin="0,12,0,0">
+
+                        <!-- ── Timer ── -->
+                        <TextBlock Text="Timer" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="Presets (focus · short · long)" Opacity="0.7" Margin="0,0,0,6" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <ui:Button Content="25 · 5 · 15" Tag="25,5,15" Click="Preset_Click" Margin="0,0,8,0" />
+                            <ui:Button Content="50 · 10 · 20" Tag="50,10,20" Click="Preset_Click" />
+                        </StackPanel>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="150" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="Focus (minutes)" VerticalAlignment="Center" Margin="0,0,0,8" />
+                            <ui:NumberBox x:Name="FocusBox" Grid.Column="1" Minimum="1" Maximum="180" ValueChanged="Setting_Changed" SpinButtonPlacementMode="Inline" ClearButtonEnabled="False" Margin="0,0,0,8" />
+
+                            <TextBlock Grid.Row="1" Text="Short break (minutes)" VerticalAlignment="Center" Margin="0,0,0,8" />
+                            <ui:NumberBox x:Name="ShortBox" Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="60" ValueChanged="Setting_Changed" SpinButtonPlacementMode="Inline" ClearButtonEnabled="False" Margin="0,0,0,8" />
+
+                            <TextBlock Grid.Row="2" Text="Long break (minutes)" VerticalAlignment="Center" Margin="0,0,0,8" />
+                            <ui:NumberBox x:Name="LongBox" Grid.Row="2" Grid.Column="1" Minimum="1" Maximum="120" ValueChanged="Setting_Changed" SpinButtonPlacementMode="Inline" ClearButtonEnabled="False" Margin="0,0,0,8" />
+
+                            <TextBlock Grid.Row="3" Text="Pomodoros before long break" VerticalAlignment="Center" Margin="0,0,0,8" />
+                            <ui:NumberBox x:Name="CountBox" Grid.Row="3" Grid.Column="1" Minimum="1" Maximum="12" ValueChanged="Setting_Changed" SpinButtonPlacementMode="Inline" ClearButtonEnabled="False" Margin="0,0,0,8" />
+                        </Grid>
+
+                        <!-- ── Behavior ── -->
+                        <Separator Margin="0,8" Opacity="0.4" />
+                        <TextBlock Text="Behavior" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,0,4" />
+                        <CheckBox x:Name="AutoStartCheck" Content="Auto-start next segment" Checked="Setting_Changed" Unchecked="Setting_Changed" Margin="0,4,0,0" />
+                        <CheckBox x:Name="CloseToTrayCheck" Content="Close button minimizes to tray" Checked="Setting_Changed" Unchecked="Setting_Changed" Margin="0,4,0,0" />
+                        <CheckBox x:Name="StartMinimizedCheck" Content="Start minimized to tray" Checked="Setting_Changed" Unchecked="Setting_Changed" Margin="0,4,0,0" />
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="150" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Alarm sound" VerticalAlignment="Center" />
+                            <ComboBox x:Name="AlarmCombo" Grid.Column="1" SelectionChanged="Setting_Changed">
+                                <ComboBoxItem Content="None" />
+                                <ComboBoxItem Content="Alarm 1" />
+                                <ComboBoxItem Content="Alarm 2" />
+                                <ComboBoxItem Content="Alarm 3" />
+                                <ComboBoxItem Content="Chimes" />
+                                <ComboBoxItem Content="Tada" />
+                                <ComboBoxItem Content="Custom…" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="150" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Alarm volume" />
+                                <TextBlock x:Name="VolumeLabel" Opacity="0.6" FontSize="11" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <Grid Grid.Column="1" VerticalAlignment="Center">
+                                <Border x:Name="VolumeFillBar" Height="4" CornerRadius="2"
+                                        Background="{DynamicResource SliderThumbBackground}"
+                                        HorizontalAlignment="Left" IsHitTestVisible="False" Width="0" />
+                                <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100"
+                                        TickFrequency="5" IsSnapToTickEnabled="True"
+                                        IsMoveToPointEnabled="True"
+                                        AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0"
+                                        ValueChanged="Volume_Changed" VerticalAlignment="Center" />
+                            </Grid>
+                        </Grid>
+                        <CheckBox x:Name="NotificationsCheck" Content="Show notifications" Checked="Setting_Changed" Unchecked="Setting_Changed" Margin="0,4,0,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <ui:Button x:Name="TestAlarmButton" Icon="{ui:SymbolIcon Play24}" Content="Test" Padding="12,6" Click="TestAlarm_Click" Margin="0,0,8,0" />
+                            <ui:Button x:Name="BrowseAlarmButton" Icon="{ui:SymbolIcon FolderOpen24}" Content="Browse…" Padding="12,6" Click="BrowseAlarm_Click" Visibility="Collapsed" />
+                        </StackPanel>
+                        <TextBlock x:Name="CustomAlarmLabel" Opacity="0.6" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" Visibility="Collapsed" />
+
+                        <!-- ── Appearance ── -->
+                        <Separator Margin="0,12,0,8" Opacity="0.4" />
+                        <TextBlock Text="Appearance" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,0,4" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="150" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Theme" VerticalAlignment="Center" />
+                            <ComboBox x:Name="ThemeCombo" Grid.Column="1" SelectionChanged="Setting_Changed">
+                                <ComboBoxItem Content="Auto" />
+                                <ComboBoxItem Content="Light" />
+                                <ComboBoxItem Content="Dark" />
+                            </ComboBox>
+                            <TextBlock Grid.Row="1" Text="Your name" VerticalAlignment="Center" Margin="0,8,0,0" />
+                            <ui:TextBox x:Name="NameBox" Grid.Row="1" Grid.Column="1" TextChanged="Setting_Changed" Margin="0,8,0,0" />
+                        </Grid>
+
+                        <!-- ── Mini timer ── -->
+                        <Separator Margin="0,12,0,8" Opacity="0.4" />
+                        <TextBlock Text="Mini timer" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,0,4" />
+                        <CheckBox x:Name="MiniTimerCheck" Content="Mini timer overlay (always on top)" Checked="Setting_Changed" Unchecked="Setting_Changed" Margin="0,4,0,0" />
+
+                        <!-- graphical corner picker: a little "display" with 4 clickable corners -->
+                        <StackPanel x:Name="CornerPickerPanel">
+                        <TextBlock Text="Position on screen" Margin="0,12,0,6" Opacity="0.8" />
+                        <Border Width="150" Height="90" HorizontalAlignment="Center"
+                                CornerRadius="8" BorderThickness="2"
+                                BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                Background="{DynamicResource ControlFillColorDefaultBrush}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="CornerTL" Tag="TopLeft" Width="42" Height="20" CornerRadius="5" Margin="8"
+                                        HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="Hand"
+                                        MouseLeftButtonDown="Corner_Click" />
+                                <Border x:Name="CornerTR" Grid.Column="1" Tag="TopRight" Width="42" Height="20" CornerRadius="5" Margin="8"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="Hand"
+                                        MouseLeftButtonDown="Corner_Click" />
+                                <Border x:Name="CornerBL" Grid.Row="1" Tag="BottomLeft" Width="42" Height="20" CornerRadius="5" Margin="8"
+                                        HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="Hand"
+                                        MouseLeftButtonDown="Corner_Click" />
+                                <Border x:Name="CornerBR" Grid.Row="1" Grid.Column="1" Tag="BottomRight" Width="42" Height="20" CornerRadius="5" Margin="8"
+                                        HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="Hand"
+                                        MouseLeftButtonDown="Corner_Click" />
+                            </Grid>
+                        </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </ui:CardExpander>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</ui:FluentWindow>
