@@ -50,6 +50,12 @@ public class TrayService : IDisposable
         _menu.Items.Add(Item("Open", Wpf.Ui.Controls.SymbolRegular.WindowNew24, () => OpenRequested?.Invoke()));
         _menu.Items.Add(Item("Exit", Wpf.Ui.Controls.SymbolRegular.Power24, () => ExitRequested?.Invoke()));
 
+        // without foregrounding, the popup never learns about clicks elsewhere and stays open
+        _menu.Opened += (_, _) =>
+        {
+            if (System.Windows.PresentationSource.FromVisual(_menu) is System.Windows.Interop.HwndSource source)
+                SetForegroundWindow(source.Handle);
+        };
         _icon.MouseUp += (_, e) =>
         {
             if (e.Button != MouseButtons.Right) return;
@@ -103,26 +109,54 @@ public class TrayService : IDisposable
         _icon.Text = Truncate($"Pomodoro — {segment} {_timer.Remaining:mm\\:ss}{state}", 63);
 
         var paused = !_timer.IsRunning && _timer.Remaining < _timer.SegmentLength;
-        var (baseBmp, arcColor) = paused
-            ? (_bmpPaused, Color.FromArgb(0x8A, 0x8A, 0x8A))
-            : _timer.CurrentSegment switch
-            {
-                SegmentType.ShortBreak => (_bmpShort, Color.FromArgb(0x4C, 0xAE, 0x60)),
-                SegmentType.LongBreak => (_bmpLong, Color.FromArgb(0x3B, 0x82, 0xC4)),
-                _ => (_bmpFocus, Color.FromArgb(0xE8, 0x50, 0x3C)),
-            };
-        SetIcon(ComposeIcon(baseBmp, _timer.Progress, arcColor));
+        var (baseBmp, arcColor) = _timer.CurrentSegment switch
+        {
+            SegmentType.ShortBreak => (_bmpShort, Color.FromArgb(0x4C, 0xAE, 0x60)),
+            SegmentType.LongBreak => (_bmpLong, Color.FromArgb(0x3B, 0x82, 0xC4)),
+            _ => (_bmpFocus, Color.FromArgb(0xE8, 0x50, 0x3C)),
+        };
+        if (paused) arcColor = Color.FromArgb(0x8A, 0x8A, 0x8A);
+        SetIcon(ComposeIcon(baseBmp, _timer.Progress, arcColor, paused));
     }
 
-    /// <summary>Stage tomato shrunk to the center with a progress arc around the rim.</summary>
-    private static Icon ComposeIcon(Bitmap baseBmp, double progress, Color arcColor)
+    /// <summary>Stage tomato shrunk to the center with a progress arc around the rim;
+    /// when paused, the tomato goes grayscale under a bold pause glyph.</summary>
+    private static Icon ComposeIcon(Bitmap baseBmp, double progress, Color arcColor, bool paused)
     {
         using var bmp = new Bitmap(IconSize, IconSize);
         using var g = Graphics.FromImage(bmp);
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
 
-        g.DrawImage(baseBmp, 4, 4, IconSize - 8, IconSize - 8);
+        var destination = new Rectangle(4, 4, IconSize - 8, IconSize - 8);
+        if (paused)
+        {
+            // desaturate the tomato so the color itself signals "not running"
+            using var attributes = new System.Drawing.Imaging.ImageAttributes();
+            attributes.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix(new[]
+            {
+                new float[] { 0.3f, 0.3f, 0.3f, 0, 0 },
+                new float[] { 0.59f, 0.59f, 0.59f, 0, 0 },
+                new float[] { 0.11f, 0.11f, 0.11f, 0, 0 },
+                new float[] { 0, 0, 0, 1, 0 },
+                new float[] { 0, 0, 0, 0, 1 },
+            }));
+            g.DrawImage(baseBmp, destination, 0, 0, baseBmp.Width, baseBmp.Height,
+                GraphicsUnit.Pixel, attributes);
+
+            // big pause glyph on a dark disc — readable even at 16px
+            using (var disc = new SolidBrush(Color.FromArgb(150, 0, 0, 0)))
+                g.FillEllipse(disc, 6, 6, IconSize - 12, IconSize - 12);
+            using (var bar = new SolidBrush(Color.White))
+            {
+                g.FillRectangle(bar, 12, 10, 3.4f, 12);
+                g.FillRectangle(bar, 17, 10, 3.4f, 12);
+            }
+        }
+        else
+        {
+            g.DrawImage(baseBmp, destination);
+        }
 
         using (var track = new Pen(Color.FromArgb(70, Color.Gray), 3))
             g.DrawEllipse(track, 1.5f, 1.5f, IconSize - 3, IconSize - 3);
@@ -151,6 +185,9 @@ public class TrayService : IDisposable
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool DestroyIcon(IntPtr handle);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     private void SetIcon(Icon icon)
     {
