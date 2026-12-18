@@ -22,6 +22,7 @@
     <Compile Remove="tools\**" />
     <None Remove="tools\**" />
     <Resource Include="Assets\*.ico" />
+    <Resource Include="Assets\bmc-button.png" />
   </ItemGroup>
 
 </Project>

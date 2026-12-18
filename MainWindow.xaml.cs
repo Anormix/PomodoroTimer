@@ -36,8 +36,10 @@ public partial class MainWindow
             AttachPressFeedback(button);
         foreach (var pill in new[] { CornerTL, CornerTR, CornerBL, CornerBR })
             Anim.AttachHoverScale(pill);
+        Anim.AttachHoverScale(CoffeeBanner, 1.02); // the art keeps its own yellow, so hover grows instead of tinting
 
         VolumeSlider.SizeChanged += (_, _) => UpdateVolumeFill();
+        AppTitleBar.Loaded += (_, _) => StretchTitleBarButtons(AppTitleBar);
 
         Opacity = 0;
         Loaded += (_, _) =>
@@ -50,6 +52,9 @@ public partial class MainWindow
 
         LoadSettingsIntoUi();
         _loadingSettings = false;
+        _savedSnapshot = Snapshot();
+        _toastDelay.Tick += (_, _) => ShowSavedToast();
+        _toastHide.Tick += (_, _) => HideSavedToast();
         UpdateDisplay();
         UpdateMiniTimer();
         UpdateGreeting();
@@ -85,6 +90,59 @@ public partial class MainWindow
 
     private static readonly string[] AlarmKeys = { "None", "Alarm01", "Alarm02", "Alarm03", "Chimes", "Tada", "Custom" };
 
+    private string _savedSnapshot = "";
+
+    // short delay so typing a name or dragging the volume yields one toast, after the user pauses
+    private readonly System.Windows.Threading.DispatcherTimer _toastDelay = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    private readonly System.Windows.Threading.DispatcherTimer _toastHide = new() { Interval = TimeSpan.FromMilliseconds(1800) };
+
+    private string Snapshot() => System.Text.Json.JsonSerializer.Serialize(Settings);
+
+    /// <summary>Persists settings and confirms it, but only when something actually changed.</summary>
+    private void SaveSettings()
+    {
+        var snapshot = Snapshot();
+        if (snapshot == _savedSnapshot) return;
+        _savedSnapshot = snapshot;
+        SettingsService.Save(Settings);
+        _toastDelay.Stop();
+        _toastDelay.Start();
+    }
+
+    private void ShowSavedToast()
+    {
+        _toastDelay.Stop();
+        _toastHide.Stop();
+        _toastHide.Start();
+
+        // From = null picks up wherever a previous toast left off, so repeat changes don't flicker
+        SavedToast.BeginAnimation(OpacityProperty, Anim.Double(null, 1, 200, Anim.EaseOut));
+        if (SavedToast.Opacity == 0)
+            SavedToastSlide.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+                Anim.Double(24, 0, 350, Anim.Spring));
+
+        // replay the confirmation: badge pops in, then the tick draws itself
+        Anim.PopIn(SavedCheckBadge);
+        SavedCheckPath.BeginAnimation(System.Windows.Shapes.Shape.StrokeDashOffsetProperty,
+            new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+            {
+                KeyFrames =
+                {
+                    new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(8, TimeSpan.Zero),
+                    new System.Windows.Media.Animation.DiscreteDoubleKeyFrame(8, TimeSpan.FromMilliseconds(150)),
+                    new System.Windows.Media.Animation.EasingDoubleKeyFrame(0, TimeSpan.FromMilliseconds(450), Anim.EaseOut),
+                },
+            });
+    }
+
+    private void HideSavedToast()
+    {
+        _toastHide.Stop();
+        SavedToast.BeginAnimation(OpacityProperty, Anim.Double(null, 0, 250, Anim.EaseOut));
+        SavedToastSlide.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+            Anim.Double(null, 12, 250, Anim.EaseOut));
+    }
+
     private void UpdateAlarmUi()
     {
         var isCustom = Settings.AlarmSound == "Custom";
@@ -100,7 +158,7 @@ public partial class MainWindow
         UpdateVolumeFill();
         if (_loadingSettings) return;
         Settings.AlarmVolume = (int)VolumeSlider.Value;
-        SettingsService.Save(Settings);
+        SaveSettings();
     }
 
     // accent bar left of the thumb, aligned to the 4px track (thumb is 20px wide)
@@ -123,7 +181,7 @@ public partial class MainWindow
         if (dialog.ShowDialog(this) == true)
         {
             Settings.CustomAlarmPath = dialog.FileName;
-            SettingsService.Save(Settings);
+            SaveSettings();
             UpdateAlarmUi();
             SoundService.Play(Settings); // instant preview of the chosen sound
         }
@@ -204,7 +262,7 @@ public partial class MainWindow
     private void SaveName_Click(object sender, RoutedEventArgs e)
     {
         Settings.UserName = NameEntryBox.Text.Trim();
-        SettingsService.Save(Settings);
+        SaveSettings();
         _loadingSettings = true;
         NameBox.Text = Settings.UserName;
         _loadingSettings = false;
@@ -244,7 +302,7 @@ public partial class MainWindow
     private void Corner_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         Settings.MiniTimerCorner = (string)((FrameworkElement)sender).Tag;
-        SettingsService.Save(Settings);
+        SaveSettings();
         UpdateCornerPicker();
         _miniTimer?.ApplyCorner(Settings.MiniTimerCorner);
     }
@@ -312,7 +370,7 @@ public partial class MainWindow
             Settings.Theme = newTheme;
             ApplyTheme();
         }
-        SettingsService.Save(Settings);
+        SaveSettings();
         _timer.UpdateSettings(Settings);
         UpdateMiniTimer();
     }
@@ -337,6 +395,33 @@ public partial class MainWindow
         if (_timer.IsRunning) _timer.Pause();
         else _timer.Start();
     }
+
+    // WPF-UI gives minimize/close a fixed height, leaving dead space in the title bar;
+    // stretch them (and the cup's containers) to fill it edge to edge
+    private void StretchTitleBarButtons(DependencyObject parent)
+    {
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is Wpf.Ui.Controls.TitleBarButton || child == CoffeeButton)
+            {
+                var button = (FrameworkElement)child;
+                button.Height = double.NaN;
+                for (var e = button; e is not null && e != AppTitleBar;
+                     e = System.Windows.Media.VisualTreeHelper.GetParent(e) as FrameworkElement)
+                    e.VerticalAlignment = VerticalAlignment.Stretch;
+            }
+            else
+                StretchTitleBarButtons(child);
+        }
+    }
+
+    private void Donate_Click(object sender, RoutedEventArgs e) =>
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = "https://buymeacoffee.com/velizarstanev",
+            UseShellExecute = true,
+        });
 
     private void Reset_Click(object sender, RoutedEventArgs e) => _timer.Reset();
 
