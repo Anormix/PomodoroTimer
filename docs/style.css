@@ -126,8 +126,6 @@ h2 { font-size: clamp(30px, 3.6vw, 42px); letter-spacing: -.8px; line-height: 1.
   width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
   background: var(--blue); color: #04111f; font-weight: 700;
 }
-.steps li:nth-child(2)::before { background: var(--green); }
-.steps li:nth-child(3)::before { background: var(--red); }
 
 .support { text-align: center; padding-bottom: 80px; }
 .bmc { display: inline-block; margin-top: 28px; border-radius: 12px; overflow: hidden; transition: transform .15s ease; box-shadow: 0 12px 34px rgba(255, 221, 0, .18); }
