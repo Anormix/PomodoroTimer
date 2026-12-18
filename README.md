@@ -24,7 +24,7 @@
 
 ---
 
-## 👀 Take a look
+## Take a look
 
 <table>
   <tr>
@@ -39,28 +39,28 @@
   </tr>
 </table>
 
-## ✨ Features
+## Features
 
 | Feature | What it does |
 |---|---|
-| ⏱️ **Your own rhythm** | Start with the classic **25 · 5 · 15** or **50 · 10 · 20** presets, or set any focus, short break and long break length. Choose how many pomodoros come before a long break. |
-| 🔁 **Flows on its own** | Turn on auto-start and each segment rolls into the next. Dots under the timer show how far you are through the cycle. |
-| 🪟 **Mini overlay** | A small always-on-top timer you can park in any corner of your screen. |
-| 🔔 **Alarms you pick** | Built-in Windows sounds or your own audio file, with a volume slider and a test button. Optional desktop notifications. |
-| 🗂️ **Lives in your tray** | Close it to the tray and it keeps ticking. Progress shows on the taskbar icon, and the tray menu has the controls. |
-| 🌗 **Light, dark or auto** | A Fluent design that feels at home on Windows 11, following your system theme or staying how you like it. |
-| ✅ **Saves as you go** | There's no save button. Change a setting and a small "Changes saved." confirmation appears. |
-| 👋 **A friendly hello** | Tell it your name and it greets you with a fresh line each morning, afternoon and evening. |
+| **Your own rhythm** | Start with the classic **25 · 5 · 15** or **50 · 10 · 20** presets, or set any focus, short break and long break length. Choose how many pomodoros come before a long break. |
+| **Flows on its own** | Turn on auto-start and each segment rolls into the next. Dots under the timer show how far you are through the cycle. |
+| **Mini overlay** | A small always-on-top timer you can park in any corner of your screen. |
+| **Alarms you pick** | Built-in Windows sounds or your own audio file, with a volume slider and a test button. Optional desktop notifications. |
+| **Lives in your tray** | Close it to the tray and it keeps ticking. Progress shows on the taskbar icon, and the tray menu has the controls. |
+| **Light, dark or auto** | A Fluent design that feels at home on Windows 11, following your system theme or staying how you like it. |
+| **Saves as you go** | There's no save button. Change a setting and a small "Changes saved." confirmation appears. |
+| **A friendly hello** | Tell it your name and it greets you with a fresh line each morning, afternoon and evening. |
 
 ---
 
-### 🌗 Light &amp; dark
+### Light &amp; dark
 
 <p align="center">
   <img src="docs/assets/readme/readme-themes.png" alt="The timer in dark and light themes" width="90%">
 </p>
 
-### 🪟 A mini overlay that stays on top
+### A mini overlay that stays on top
 
 Keep an eye on the clock without switching windows. Pick any of the four corners of your screen.
 
@@ -68,7 +68,7 @@ Keep an eye on the clock without switching windows. Pick any of the four corners
   <img src="docs/assets/readme/readme-overlay.png" alt="The mini timer overlay floating over another app" width="90%">
 </p>
 
-### ✅ Settings that save themselves
+### Settings that save themselves
 
 <p align="center">
   <img src="docs/assets/readme/readme-autosave.png" alt="The Changes saved confirmation in the settings panel" width="75%">
@@ -76,14 +76,14 @@ Keep an eye on the clock without switching windows. Pick any of the four corners
 
 ---
 
-## ⬇️ Install
+## Install
 
 1. Download the latest build from the [Releases page](https://github.com/Anormix/PomodoroTimer/releases/latest).
 2. Run it.
 
-The app isn't code-signed, so Windows SmartScreen may show a warning the first time. Choose **More info → Run anyway**. The full source is right here if you'd like to check it first.
+The app isn't code-signed, so Windows SmartScreen may show a warning the first time. Choose **More info**, then **Run anyway**. The full source is right here if you'd like to check it first.
 
-## 🛠️ Build from source
+## Build from source
 
 Requires Windows and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
@@ -95,11 +95,11 @@ dotnet run --project PomodoroTimer.csproj
 
 Built with WPF and [WPF UI](https://github.com/lepoco/wpfui).
 
-## 📌 Status
+## Status
 
 This is a finished, one-and-done app. I'm not planning to maintain it, so issues and pull requests may go unanswered. You're welcome to fork it and make it your own.
 
-## ☕ Support
+## Support
 
 If it helps you focus, you can say thank you with a coffee.
 
@@ -107,6 +107,6 @@ If it helps you focus, you can say thank you with a coffee.
   <a href="https://buymeacoffee.com/velizarstanev"><img src="docs/assets/bmc-button.png" alt="Buy me a coffee" height="56"></a>
 </p>
 
-## 📄 License
+## License
 
 Released under the [MIT license](LICENSE).
