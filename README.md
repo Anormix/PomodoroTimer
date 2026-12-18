@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/readme/banner.png" alt="Pomodoro: a simple, beautiful focus timer for Windows" width="100%">
+  <img src="docs/assets/readme/banner.png" alt="RipenTomato: a simple, beautiful focus timer for Windows" width="100%">
 </p>
 
-<h1 align="center">Pomodoro</h1>
+<h1 align="center">RipenTomato</h1>
 
 <p align="center">
   <b>A simple, beautiful focus timer for Windows.</b><br>
@@ -97,7 +97,7 @@ Built with WPF and [WPF UI](https://github.com/lepoco/wpfui).
 
 ## Privacy
 
-Pomodoro does not collect, send or share any data about you. It works entirely on your computer.
+RipenTomato does not collect, send or share any data about you. It works entirely on your computer.
 
 - **What it stores:** your settings (timer lengths, theme, alarm sound and volume, the path of a custom alarm file, and the name you enter for the greeting) in `%APPDATA%\PomodoroTimer\settings.json`. The file never leaves your computer, and you can read, edit or delete it any time. Uninstalling does not remove it.
 - **What it doesn't do:** no account, no analytics or telemetry, no crash reporting, no ads, no update checks, and no network connections of its own.

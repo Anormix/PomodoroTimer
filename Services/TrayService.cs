@@ -106,7 +106,7 @@ public class TrayService : IDisposable
             _ => "Long break",
         };
         var state = _timer.IsRunning ? "" : " (paused)";
-        _icon.Text = Truncate($"Pomodoro — {segment} {_timer.Remaining:mm\\:ss}{state}", 63);
+        _icon.Text = Truncate($"RipenTomato — {segment} {_timer.Remaining:mm\\:ss}{state}", 63);
 
         var paused = !_timer.IsRunning && _timer.Remaining < _timer.SegmentLength;
         var (baseBmp, arcColor) = _timer.CurrentSegment switch
