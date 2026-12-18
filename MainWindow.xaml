@@ -22,10 +22,17 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="Pomodoro" ShowMaximize="False">
+        <ui:TitleBar x:Name="AppTitleBar" Grid.Row="0" Title="Pomodoro" ShowMaximize="False">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>
+            <ui:TitleBar.Header>
+                <ui:Button x:Name="CoffeeButton" Icon="{ui:SymbolIcon DrinkCoffee24}"
+                           ToolTip="Enjoying the app? Buy me a coffee!"
+                           Appearance="Transparent" BorderThickness="0"
+                           Width="44" Padding="0" Margin="0" CornerRadius="0" VerticalAlignment="Stretch"
+                           Click="Donate_Click" />
+            </ui:TitleBar.Header>
         </ui:TitleBar>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
@@ -240,10 +247,45 @@
                             </Grid>
                         </Border>
                         </StackPanel>
+
+                        <!-- ── Support banner: official Buy Me a Coffee button art on its own yellow ── -->
+                        <Separator Margin="0,16,0,12" Opacity="0.4" />
+                        <TextBlock Text="Enjoying the app? Say thank you with a coffee." Opacity="0.7" FontSize="12"
+                                   HorizontalAlignment="Center" Margin="0,0,0,8" />
+                        <ui:Button x:Name="CoffeeBanner" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                   Padding="0,4" BorderThickness="0" Cursor="Hand" Click="Donate_Click"
+                                   AutomationProperties.Name="Buy me a coffee"
+                                   Background="#FFDD00" MouseOverBackground="#FFDD00" PressedBackground="#FFDD00">
+                            <Image Source="pack://application:,,,/Assets/bmc-button.png" Height="52"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </ui:Button>
                     </StackPanel>
                 </ui:CardExpander>
 
             </StackPanel>
         </ScrollViewer>
+
+        <!-- "Changes saved" toast, floats over the bottom of the content -->
+        <Border x:Name="SavedToast" Grid.Row="1" Opacity="0" IsHitTestVisible="False"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16"
+                Padding="12,8,16,8" CornerRadius="18" BorderThickness="1"
+                Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="SavedToastSlide" />
+            </Border.RenderTransform>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.3" />
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal">
+                <Grid x:Name="SavedCheckBadge" Width="20" Height="20" Margin="0,0,8,0">
+                    <Ellipse Fill="#4CAE60" />
+                    <!-- dash length 8 (x2 thickness) covers the whole tick, so the offset "draws" it -->
+                    <Path x:Name="SavedCheckPath" Data="M 5,10.5 L 8.5,14 L 15,7" Stroke="White" StrokeThickness="2"
+                          StrokeDashArray="8 8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                </Grid>
+                <TextBlock Text="Changes saved." VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
     </Grid>
 </ui:FluentWindow>
