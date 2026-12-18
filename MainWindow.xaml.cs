@@ -665,7 +665,7 @@ public partial class MainWindow
             e.Cancel = true;
             Hide();
             if (Settings.NotificationsEnabled)
-                _tray.Notify("Still running", "Pomodoro keeps ticking in the tray. Right-click the icon to exit.");
+                _tray.Notify("Still running", "RipenTomato keeps ticking in the tray. Right-click the icon to exit.");
         }
         else if (!_exiting)
         {

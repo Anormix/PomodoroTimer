@@ -364,3 +364,5 @@ FodyWeavers.xsd
 
 # Installer build output
 installer/output/
+msix/stage/
+msix/output/
