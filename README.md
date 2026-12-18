@@ -95,6 +95,17 @@ dotnet run --project PomodoroTimer.csproj
 
 Built with WPF and [WPF UI](https://github.com/lepoco/wpfui).
 
+## Privacy
+
+Pomodoro does not collect, send or share any data about you. It works entirely on your computer.
+
+- **What it stores:** your settings (timer lengths, theme, alarm sound and volume, the path of a custom alarm file, and the name you enter for the greeting) in `%APPDATA%\PomodoroTimer\settings.json`. The file never leaves your computer, and you can read, edit or delete it any time. Uninstalling does not remove it.
+- **What it doesn't do:** no account, no analytics or telemetry, no crash reporting, no ads, no update checks, and no network connections of its own.
+- **Links that leave the app:** the coffee button opens my [Buy Me a Coffee page](https://buymeacoffee.com/velizarstanev) in your browser. The app itself sends nothing to it.
+- **This website and downloads:** hosted on GitHub Pages and GitHub Releases, so GitHub may log visits under its own [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+The full text is on the [privacy page](https://anormix.github.io/PomodoroTimer/privacy.html).
+
 ## Status
 
 This is a finished, one-and-done app. I'm not planning to maintain it, so issues and pull requests may go unanswered. You're welcome to fork it and make it your own.
