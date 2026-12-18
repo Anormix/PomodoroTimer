@@ -274,11 +274,11 @@ public partial class MainWindow
         switch (Settings.Theme)
         {
             case "Light":
-                SystemThemeWatcher.UnWatch(this);
+                StopWatchingSystemTheme();
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, Wpf.Ui.Controls.WindowBackdropType.Mica);
                 break;
             case "Dark":
-                SystemThemeWatcher.UnWatch(this);
+                StopWatchingSystemTheme();
                 ApplicationThemeManager.Apply(ApplicationTheme.Dark, Wpf.Ui.Controls.WindowBackdropType.Mica);
                 break;
             default: // Auto — follow the OS, live
@@ -286,6 +286,13 @@ public partial class MainWindow
                 SystemThemeWatcher.Watch(this);
                 break;
         }
+    }
+
+    // UnWatch throws if the window isn't loaded yet. At startup (saved Light/Dark theme)
+    // nothing is watching yet, so there is nothing to undo.
+    private void StopWatchingSystemTheme()
+    {
+        if (IsLoaded) SystemThemeWatcher.UnWatch(this);
     }
 
     private MiniTimerWindow? _miniTimer;
