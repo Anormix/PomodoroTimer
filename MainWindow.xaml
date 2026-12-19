@@ -274,9 +274,6 @@
             <Border.RenderTransform>
                 <TranslateTransform x:Name="SavedToastSlide" />
             </Border.RenderTransform>
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.3" />
-            </Border.Effect>
             <StackPanel Orientation="Horizontal">
                 <Grid x:Name="SavedCheckBadge" Width="20" Height="20" Margin="0,0,8,0">
                     <Ellipse Fill="#4CAE60" />
