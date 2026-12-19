@@ -1,9 +1,9 @@
 # Builds an unsigned .msix for Microsoft Store upload (the Store signs it).
 # Get the three identity values from Partner Center: App management > Product identity.
 param(
-  [Parameter(Mandatory)][string]$IdentityName,         # e.g. 12345Anormix.RipenTomato
+  [Parameter(Mandatory)][string]$IdentityName,         # e.g. StudioStanev.RipenTomato
   [Parameter(Mandatory)][string]$Publisher,            # e.g. CN=XXXXXXXX-XXXX-...
-  [Parameter(Mandatory)][string]$PublisherDisplayName, # e.g. Anormix
+  [Parameter(Mandatory)][string]$PublisherDisplayName, # e.g. Studio Stanev
   [string]$Version = '1.0.0.0'                         # 4 parts, last must be 0 for the Store
 )
 $ErrorActionPreference = 'Stop'

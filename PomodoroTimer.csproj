@@ -11,6 +11,8 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyTitle>RipenTomato</AssemblyTitle>
     <Product>RipenTomato</Product>
+    <Company>Studio Stanev</Company>
+    <Copyright>Copyright (c) 2026 Studio Stanev</Copyright>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
 
