@@ -1,6 +1,6 @@
 ; Build with: installer\build.ps1  (publishes the app, then runs ISCC)
 #define AppName "RipenTomato"
-#define AppVersion "1.0.1"
+#define AppVersion "1.0.2"
 #define AppExe "PomodoroTimer.exe"
 #define PublishDir "..\bin\Release\net8.0-windows\publish\win-x64"
 
