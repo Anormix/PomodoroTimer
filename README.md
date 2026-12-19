@@ -78,6 +78,10 @@ Keep an eye on the clock without switching windows. Pick any of the four corners
 
 ## Install
 
+<a href="https://apps.microsoft.com/detail/9MXBR09PZ9KC"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" height="52"></a>
+
+Or download it directly:
+
 1. Download the latest build from the [Releases page](https://github.com/Anormix/PomodoroTimer/releases/latest).
 2. Run it.
 
