@@ -8,7 +8,7 @@
 AppId={{B7C2F4E1-5D3A-4F8B-9A61-2E7D0C4A91B3}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppPublisher=Anormix
+AppPublisher=Studio Stanev
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
