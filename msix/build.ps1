@@ -18,7 +18,7 @@ Copy-Item "$root\bin\Release\net8.0-windows\publish\win-x64\PomodoroTimer.exe" $
 python "$PSScriptRoot\make_logos.py" "$root\Assets\app.ico" "$stage\Assets"
 if ($LASTEXITCODE) { throw 'logo generation failed (needs Python + Pillow)' }
 
-(Get-Content "$PSScriptRoot\AppxManifest.template.xml" -Raw).
+([IO.File]::ReadAllText("$PSScriptRoot\AppxManifest.template.xml", [Text.Encoding]::UTF8)).
   Replace('__IDENTITY_NAME__', $IdentityName).Replace('__PUBLISHER__', $Publisher).
   Replace('__PUBLISHER_DISPLAY__', $PublisherDisplayName).Replace('__VERSION__', $Version) |
   Set-Content "$stage\AppxManifest.xml" -Encoding utf8
