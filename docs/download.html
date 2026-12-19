@@ -52,11 +52,11 @@
       <section class="choice">
         <h2>Direct download</h2>
         <p>The installer straight from GitHub Releases. No account needed.</p>
-        <a class="btn btn-primary" href="https://github.com/Anormix/PomodoroTimer/releases/download/v1.0.0/PomodoroSetup-1.0.0.exe">
+        <a class="btn btn-primary" id="dl-link" href="https://github.com/Anormix/PomodoroTimer/releases/download/v1.0.2/RipenTomatoSetup-1.0.2.exe">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
           Download from GitHub
         </a>
-        <span class="meta">Version 1.0.0 &middot; Windows installer (.exe)</span>
+        <span class="meta"><span id="dl-version">Version 1.0.2</span> &middot; Windows installer (.exe)</span>
       </section>
     </div>
 
@@ -75,6 +75,19 @@
     </div>
   </footer>
 
+  <script>
+    // Keep the direct download on the newest GitHub release. The static link above is the fallback
+    // if the request fails or the rate limit is hit.
+    fetch('https://api.github.com/repos/Anormix/PomodoroTimer/releases/latest')
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (rel) {
+        var exe = (rel.assets || []).filter(function (a) { return /Setup-.*\.exe$/i.test(a.name); })[0];
+        if (!exe) return;
+        document.getElementById('dl-link').href = exe.browser_download_url;
+        document.getElementById('dl-version').textContent = 'Version ' + rel.tag_name.replace(/^v/, '');
+      })
+      .catch(function () {});
+  </script>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
 </html>
